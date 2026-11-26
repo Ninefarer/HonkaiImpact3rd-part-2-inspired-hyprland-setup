@@ -312,10 +312,10 @@
                 "placementStrategy": "free",
                 "sizeMode": "2x2",
                 "timezones": [
-                    "Australia/Sydney",
-                    "Asia/Kolkata",
+                    "America/New_York",
+                    "Asia/Tokyo",
                     "Europe/London",
-                    "America/New_York"
+                    "America/Los_Angeles"
                 ],
                 "vertical": false,
                 "x": 24,
@@ -484,7 +484,7 @@
         "suspend": 3
     },
     "calendar": {
-        "locale": "en-GB"
+        "locale": "en-US"
     },
     "conflictKiller": {
         "autoKillNotificationDaemons": false,
