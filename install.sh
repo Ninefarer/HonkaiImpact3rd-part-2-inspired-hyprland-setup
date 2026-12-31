@@ -118,6 +118,11 @@ else
     echo "  systemctl --user is not available in this session."
     echo "  After logging in, run: systemctl --user enable --now live-wallpaper-watchdog.timer"
 fi
+for cmd in mpvpaper socat; do
+    if ! command -v "$cmd" >/dev/null 2>&1; then
+        echo "  warning: $cmd is not installed (needed for the live video wallpaper / watchdog)"
+    fi
+done
 
 # --- 3. wallpapers + avatar -------------------------------------------------
 echo "==> Wallpapers (~/Pictures/Wallpapers)"
@@ -171,7 +176,8 @@ cat <<EOF
 Next steps:
   1. Log out and back in, choosing "Hyprland" at the login screen.
   2. If this is a fresh machine, make sure the packages from the README are
-     installed (the base dots installer does most of them).
+     installed (the base dots installer does most of them), including
+     mpvpaper and socat for the live wallpaper watchdog.
   3. Open the settings panel with SUPER + Escape.
   4. Read docs/Hyprland-Setup-Guide.docx for the full guide.
 

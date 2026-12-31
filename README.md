@@ -73,7 +73,9 @@ socket so the bar can pause/resume it) and writes
 `__restore_video_wallpaper.sh`, which Hyprland runs at login. If that process
 ever dies, the shell would silently show the still *Idle wallpaper* instead.
 This repo therefore ships `local/bin/ensure-live-wallpaper` plus a systemd user
-timer that checks every 30 s and restarts mpvpaper when needed:
+timer that checks every 30 s and restarts mpvpaper when needed. The check talks
+to mpvpaper over its IPC socket with **socat**; install both `mpvpaper` and
+`socat` (see [Extra packages](#extra-packages-used-by-this-repo)):
 
 ```bash
 systemctl --user status live-wallpaper-watchdog.timer   # is it armed?
@@ -132,8 +134,14 @@ paru -S --needed hyprland hypridle hyprlock hyprsunset hyprpicker \
   quickshell-git matugen cliphist wl-clipboard ydotool grim slurp wf-recorder \
   tesseract tesseract-data-eng imagemagick jq ffmpeg cava easyeffects \
   fuzzel kitty foot fish dolphin brightnessctl playerctl \
+  mpvpaper socat \
   illogical-impulse-fonts-themes illogical-impulse-quickshell-git
 ```
+
+> `mpvpaper` plays the live video wallpaper. `socat` is required by the
+> watchdog (`ensure-live-wallpaper`) to query mpvpaper's IPC socket; without
+> it the video is killed and restarted every 30 s. `socat` is only an
+> optional dependency of `mpvpaper`, so install it explicitly.
 
 > `illogical-impulse-quickshell-git` is the patched Quickshell build from the
 > end-4 AUR set. The fork **requires** it (it uses Hyprland global shortcuts
@@ -293,6 +301,35 @@ sed -i "s|/home/dreamseeker|$HOME|g" \
 
 ---
 
+## 🖥️ Monitors and widget layout
+
+Desktop widget positions in `config/illogical-impulse/config.json` were
+authored for a **1920×1200** screen. On another resolution they can sit
+off-centre or off the edge. Drag them into place (the shipped config leaves
+widgets unlocked) or move them in Settings → Background.
+
+Hyprland starts every output at its **preferred** mode
+(`config/hypr/hyprland/general.lua` uses `mode = "preferred"`). On some
+monitors that preferred mode is 60 Hz even when the panel supports a higher
+refresh rate. `hyprland.lua` already loads `~/.config/hypr/monitors.lua` if
+that file exists, so you can pin a mode without editing the shipped config.
+
+Get the output name, then create the file:
+
+```bash
+hyprctl monitors    # e.g. DP-1, HDMI-A-1, eDP-1
+```
+
+```lua
+-- ~/.config/hypr/monitors.lua
+hl.monitor({ output = "DP-1", mode = "1920x1080@165", position = "0x0", scale = 1 })
+```
+
+Then run `hyprctl reload`. Replace `DP-1` and `1920x1080@165` with the values
+from `hyprctl monitors`.
+
+---
+
 ## ⌨️ Shortcuts (the important ones)
 
 | Keys | Action |
@@ -413,6 +450,7 @@ The current theme is **Tokyo Night**, applied at
 | Wallpaper switch stalls | the `notify-send` upscale prompt — this repo already patches it |
 | Live wallpaper frozen or looking static | stock `switchwall.sh` runs `mpvpaper -a max`, which pauses the video as soon as **any** window is maximized. This repo's patch uses `-a full` (only a real fullscreen window pauses it). Re-apply: `~/bin/ensure-live-wallpaper` |
 | Live wallpaper vanished after a while | the watchdog restarts it within 30 s. Check `systemctl --user status live-wallpaper-watchdog.timer` and `~/.local/state/live-wallpaper.log` |
+| Live wallpaper restarts every 30 s | `socat` is missing, so the watchdog cannot query mpvpaper. Install `socat` (`paru -S socat`). The log will say `socat is not installed` |
 | Wallpaper is back to the still image after a reboot | `hyprland/execs.lua` runs `__restore_video_wallpaper.sh` at login; if it is the placeholder, pick the video once in the wallpaper selector |
 | `pkill` killed my terminal while switching wallpapers | old script used `pkill -f mpvpaper`; the patched script uses `pkill -x mpvpaper` |
 | Stale wallpaper thumbnails | `~/bin/refresh-wallpapers` |
@@ -423,6 +461,7 @@ The current theme is **Tokyo Night**, applied at
 | **Wrong GPU is used on a hybrid laptop** | `~/bin/gpu-env --write` writes `AQ_DRM_DEVICES` for the card with the internal panel; `hyprctl systeminfo` shows what Hyprland picked. `AQ_DRM_DEVICES` is only read at start-up, so log out and back in |
 | Switched from NVIDIA to AMD | the repo no longer ships `hyprland.conf` (it had NVIDIA envs and fixed `eDP-1`/`HDMI-A-1` monitors); remove any leftover copy in `~/.config/hypr/` |
 | `SUPER+<key>` also opens search | fixed by the `input.keyboard.key` handler in `custom/keybinds.lua` |
+| `Cannot set LC_...` warnings in every program | this repo no longer forces `LANG` / `LC_ALL`. Generate your locale (`locale -a`) and leave `custom/env.lua` without those lines so `/etc/locale.conf` wins |
 
 More detail — logs, GPU setup, portals, locale, memory tuning — is in the docx.
 

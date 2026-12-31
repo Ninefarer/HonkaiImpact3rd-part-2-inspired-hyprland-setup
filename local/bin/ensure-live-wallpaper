@@ -51,6 +51,17 @@ esac
 
 [ -f "$wallpaper" ] || exit 0
 
+# The IPC check needs socat. Without it every poll looks like a dead player,
+# so the watchdog would kill and restart the video every 30 s.
+if ! command -v socat >/dev/null 2>&1; then
+    msg="socat is not installed; cannot query mpvpaper IPC sockets. Install socat. Leaving the current wallpaper running."
+    if ! tail -n 1 "$LOG" 2>/dev/null | grep -Fq "socat is not installed"; then
+        log "$msg"
+    fi
+    echo "$msg" >&2
+    exit 0
+fi
+
 # Already running and answering on its IPC socket? Then there is nothing to do.
 for socket in "$SOCKET_DIR"/mpvpaper-*.sock; do
     [ -S "$socket" ] || continue
