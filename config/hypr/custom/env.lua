@@ -16,11 +16,13 @@
 -- (empty - run: ~/bin/gpu-env --write)
 -- <<< gpu-env <<<
 
--- "en_IN" (without the .UTF-8 suffix) has no XKB compose file -> every GUI
--- app printed "xkbcommon: No Compose file for locale en_IN" warnings.
--- Replace both with your own locale if you are not in India.
-hl.env("LANG", "en_IN.UTF-8")
-hl.env("LC_ALL", "en_IN.UTF-8")
+-- Locale is left unset so the session inherits the system locale from
+-- /etc/locale.conf. Forcing LANG/LC_ALL to a locale that is not generated
+-- on this machine makes every program print "Cannot set LC_..." warnings.
+-- Uncomment and set these only if you need an override, using a locale
+-- that `locale -a` lists (always the .UTF-8 form):
+-- hl.env("LANG", "en_US.UTF-8")
+-- hl.env("LC_ALL", "en_US.UTF-8")
 
 -- The wallpapers are 1920x1080 and the screen is 1920x1200, so the shell's
 -- "upscale?" hint pops up on every switch. Keep it short so it never stalls.
